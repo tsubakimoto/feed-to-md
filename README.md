@@ -125,6 +125,12 @@ dotnet run --file app.cs -- --count 10 --output-dir output
 
 この作業ではAzureリソース・Federated Credential・RBAC・GitHub Secrets・Repository variablesの作成や変更は行わない。
 
+### Pull requestでpodcast出力を確認
+
+[pull-request-feed-to-md.yml](.github/workflows/pull-request-feed-to-md.yml)は`main`宛てのpull requestで`--tone podcast`を実行し、生成したMarkdownをActions logへ出力する。Artifactは作成しない。Azure credentialsを使うため、同一Repository内のpull requestのみ実行し、forkからのpull requestではjobをskipする。公開RepositoryではActions logを閲覧できるユーザーに出力内容が見える。
+
+このworkflowにもRepository variablesとsecrets、およびFoundryを呼び出す権限が必要。既存のdefault-branch用Federated Credentialに加えて、同じIdentityにpull request用subject `repo:<owner>/<repo>:pull_request` のFederated Credentialを追加する。IssuerとAudienceは上記の値と同じ。推論料金が発生するため、pull requestの更新ごとに実行されることに注意する。
+
 ### 実行結果・確認
 
 Workflowをdefault branchへ配置するとscheduleが有効になる。初回確認は **Actions → Hourly feed to Markdown → Run workflow** でdefault branchを選んで手動実行する。`count`には取得件数を正の整数で指定でき、既定値は10。定期実行は10件のまま。不正な件数はアプリの既存検証で非0終了する。別branchでの手動実行はjobをskipする。

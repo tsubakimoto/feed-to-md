@@ -1,0 +1,86 @@
+name: Pull request feed to Markdown
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: pull-request-feed-to-md-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  convert:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      AZURE_AI_PROJECT_ENDPOINT: ${{ vars.AZURE_AI_PROJECT_ENDPOINT }}
+      AZURE_AI_MODEL_DEPLOYMENT_NAME: ${{ vars.AZURE_AI_MODEL_DEPLOYMENT_NAME }}
+      AZURE_CORE_OUTPUT: none
+      DOTNET_NOLOGO: '1'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        id: dotnet
+        uses: actions/setup-dotnet@v6.0.0
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: ga
+
+      - name: Select SDK and prepare output
+        env:
+          DOTNET_SDK_VERSION: ${{ steps.dotnet.outputs.dotnet-version }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${DOTNET_SDK_VERSION:-}" =~ ^10\.0\.([0-9]+)$ ]] ||
+              (( 10#${BASH_REMATCH[1]} < 300 )); then
+            printf '%s\n' 'The app requires a stable .NET SDK 10.0.300 or later in the 10.0 series.' >&2
+            exit 1
+          fi
+          dotnet new globaljson --sdk-version "$DOTNET_SDK_VERSION" --roll-forward disable
+          rm -rf -- output
+
+      - name: Log in to Azure with OIDC
+        uses: Azure/login@v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Convert feed to Markdown
+        id: convert
+        run: dotnet run --file app.cs -- --count 10 --output-dir output --tone podcast
+
+      - name: Validate and print generated Markdown
+        if: ${{ success() && steps.convert.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          file_list=$(mktemp)
+          trap 'rm -f -- "$file_list"' EXIT
+          find output -type f -name '*.md' -print0 > "$file_list"
+          mapfile -d '' -t files < "$file_list"
+          if (( ${#files[@]} != 1 )); then
+            printf '%s\n' 'Expected exactly one generated Markdown file.' >&2
+            exit 1
+          fi
+          if ! LC_ALL=C.UTF-8 grep -qP '[^\s\p{Z}\x{0085}]' "${files[0]}"; then
+            printf '%s\n' 'Generated Markdown is empty.' >&2
+            exit 1
+          fi
+          token="$(cat /proc/sys/kernel/random/uuid)"
+          printf '::stop-commands::%s\n' "$token"
+          cat "${files[0]}"
+          printf '::%s::\n' "$token"
