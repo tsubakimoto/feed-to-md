@@ -14,6 +14,7 @@
 #:include ArticlePipelineTests.cs
 #:include MarkdownDocumentTests.cs
 #:include ApplicationTests.cs
+#:include ToneTests.cs
 
 using static TestSupport;
 
@@ -42,6 +43,7 @@ public static class TestRunner
         ArticlePipelineTests.Register(cases);
         MarkdownDocumentTests.Register(cases);
         ApplicationTests.Register(cases);
+        ToneTests.Register(cases);
         cases.Sort((left, right) => StringComparer.Ordinal.Compare(left.Name, right.Name));
         if (cases.Count == 0 || cases.Select(c => c.Name).Distinct(StringComparer.Ordinal).Count() != cases.Count)
             throw new ArgumentException("Registry must be nonempty and unique.");
