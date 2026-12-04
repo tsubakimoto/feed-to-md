@@ -18,7 +18,7 @@
 ```powershell
 $env:AZURE_AI_PROJECT_ENDPOINT = 'https://<resource>.services.ai.azure.com/api/projects/<project>'
 $env:AZURE_AI_MODEL_DEPLOYMENT_NAME = '<existing-deployment-name>'
-dotnet run --file .\app.cs -- --count 10 --output-dir .\output
+dotnet run --file .\app.cs -- --count 10 --output-dir .\output --tone podcast
 ```
 
 設定は起動ごとに環境変数から読み直す。cwdや`--output-dir`は接続設定の読み込みに影響しない。`appsettings.json`は廃止し、ファイルが残っていても読み込み・fallbackを行わない。未設定・空値・不正なendpoint/Deploymentは非0終了する。
@@ -36,6 +36,7 @@ dotnet build .\app.cs -v:q
 |---|---|
 | `--count N` | 先頭から最大N件。正の整数。既定10件。フィード残数が少ない場合は存在する件数のみ処理 |
 | `--output-dir PATH` | 出力基点。既定は作業ディレクトリ。相対パスも作業ディレクトリ基準 |
+| `--tone TONE` | Markdown本文の記載スタイル。`default`は現在の形式（既定値）、`podcast`は読み上げで自然に伝わる導入・話し方・言葉選び |
 | `--help` | ヘルプ。Azure設定・認証は不要 |
 
 NuGet依存はsourceの`#:package`にversionを固定して宣言する。初回build/runでrestoreされる。
@@ -70,6 +71,7 @@ NuGet依存はsourceの`#:package`にversionを固定して宣言する。初回
 8. その他
 
 要約は200〜400字を目安とする。記事タイトル・URLはフィード由来、カテゴリと要約は取得した本文に基づくモデル出力。モデルが本文を正しく解釈する保証はないため、重要な内容はリンク先で確認する。
+`--tone podcast`は記事の事実関係を変えず、要約を音声で聞き取りやすい語り口にする。Markdownの構成はどちらのtoneでも同じ。
 
 ## 失敗時の動作・制約
 

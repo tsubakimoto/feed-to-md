@@ -5,8 +5,8 @@ public static class ApplicationTests
 {
     private static readonly object ConsoleGate = new();
     private const string ExpectedHelp = "RSSの記事を分類し日本語要約付きMarkdownに保存します。\n"
-        + "dotnet run --file .\\app.cs -- [--count <正の整数>] [--output-dir <基点>] [--help]\n"
-        + "既定件数: 10、出力基点: 作業ディレクトリ。出力: yyyy\\MM\\yyyyMMddHHmm.md (Asia/Tokyo、上書き禁止)。\n"
+        + "dotnet run --file .\\app.cs -- [--count <正の整数>] [--output-dir <基点>] [--tone <default|podcast>] [--help]\n"
+        + "既定件数: 10、出力基点: 作業ディレクトリ、tone: default (現行形式) / podcast (読み上げ向け)。出力: yyyy\\MM\\yyyyMMddHHmm.md (Asia/Tokyo、上書き禁止)。\n"
         + "設定: 環境変数 AZURE_AI_PROJECT_ENDPOINT、AZURE_AI_MODEL_DEPLOYMENT_NAME。DefaultAzureCredentialで認証。\n"
         + "公開HTML本文をFoundryへ送信します。JS/PDF/有料記事の回避は行いません。個別失敗は記事を保持します。";
     public static void Register(List<TestCase> cases)

@@ -25,6 +25,11 @@ public static class LeafContractTests
     {
         Add(cases, "CliOptions.Defaults[explicit-directory]", () => Equal(new CliOptions(10, BaseDirectory, false), CliOptions.Parse([], BaseDirectory)));
         Add(cases, "CliOptions.Defaults[environment-directory]", () => Equal(new CliOptions(10, Environment.CurrentDirectory, false), CliOptions.Parse([])));
+        Add(cases, "CliOptions.DefaultTone", () => Equal(ContentTone.Default, CliOptions.Parse(["--tone", "default"], BaseDirectory).Tone));
+        Add(cases, "CliOptions.PodcastTone", () => Equal(ContentTone.Podcast, CliOptions.Parse(["--tone", "podcast"], BaseDirectory).Tone));
+        Add(cases, "CliOptions.RejectTone", () => Contains("--tone は default または podcast", Throws<ArgumentException>(() => CliOptions.Parse(["--tone", "PODCAST"], BaseDirectory)).Message));
+        Add(cases, "CliOptions.DuplicateTone", () => Contains("引数が不正", Throws<ArgumentException>(() => CliOptions.Parse(["--tone", "default", "--tone", "podcast"], BaseDirectory)).Message));
+        Add(cases, "CliOptions.MissingTone", () => Contains("--tone には値が必要", Throws<ArgumentException>(() => CliOptions.Parse(["--tone"], BaseDirectory)).Message));
         foreach (var (label, input, count) in new[] { ("1", "1", 1), ("10", "10", 10), ("int-max", "2147483647", int.MaxValue), ("leading-zero", "001", 1) })
             Add(cases, $"CliOptions.PositiveCount[{label}]", () => Equal(new CliOptions(count, BaseDirectory, false), CliOptions.Parse(["--count", input], BaseDirectory)));
         foreach (var (label, input) in new[] { ("zero", "0"), ("negative", "-1"), ("overflow", "2147483648"), ("decimal", "1.5"), ("alphabetic", "one"), ("plus-sign", "+1"), ("leading-space", " 1"), ("trailing-space", "1 ") })
