@@ -8,10 +8,6 @@ workflows:
         - 'actions/setup-dotnet@v6.0.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'azure/login@v3.1.0'
-    '.github/workflows/pull-request-feed-to-md.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/setup-dotnet@v6.0.0'
-        - 'azure/login@v3.1.0'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
