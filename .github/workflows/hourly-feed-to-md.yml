@@ -70,7 +70,7 @@ jobs:
         id: convert
         env:
           ARTICLE_COUNT: ${{ inputs.count }}
-        run: dotnet run --file app.cs -- --count "${ARTICLE_COUNT:-10}" --output-dir output
+        run: dotnet run --file app.cs -- --count "${ARTICLE_COUNT:-10}" --output-dir output --tone podcast
 
       - name: Validate generated Markdown
         if: ${{ success() && steps.convert.outcome == 'success' }}
